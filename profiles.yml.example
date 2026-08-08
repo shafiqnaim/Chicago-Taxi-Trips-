@@ -12,7 +12,7 @@ chicago_taxi_analytics:
       keyfile: /path/to/service-account.json
       threads: 4
       location: US
-      priority: interactive
+      priority: maximum_bytes_billed: 5000000000  # 5GB safety cap per query
 
     ci:
       type: bigquery
@@ -22,7 +22,7 @@ chicago_taxi_analytics:
       keyfile_json: "{{ fromjson(env_var('GCP_SA_KEY')) }}"
       threads: 4
       location: US
-      priority: interactive
+      priority: maximum_bytes_billed: 5000000000  # 5GB safety cap per query
 
     prod:
       type: bigquery

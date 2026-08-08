@@ -5,9 +5,17 @@ on:
     branches: [main]
   push:
     branches: [main]
-  schedule:
-    - cron: '0 6 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch: {} # lets you trigger a run manually from the Actions tab
+
+# This is to schedule the workflow to run at 6:00 AM UTC every day. Uncomment the following lines to enable scheduling.
+# on:
+#   pull_request:
+#     branches: [main]
+#   push:
+#     branches: [main]
+#   schedule:
+#     - cron: '0 6 * * *'
+#   workflow_dispatch: {}
 
 jobs:
   dbt:
