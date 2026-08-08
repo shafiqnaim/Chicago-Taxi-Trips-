@@ -19,7 +19,7 @@ chicago_taxi_analytics:
       method: service-account-json
       project: "{{ env_var('GCP_PROJECT_ID') }}"
       dataset: chicago_taxi_ci
-      keyfile_json: "{{ env_var('GCP_SA_KEY') | fromjson }}"
+      keyfile_json: "{{ fromjson(env_var('GCP_SA_KEY')) }}"
       threads: 4
       location: US
       priority: interactive
@@ -29,7 +29,7 @@ chicago_taxi_analytics:
       method: service-account-json
       project: "{{ env_var('GCP_PROJECT_ID') }}"
       dataset: chicago_taxi_analytics
-      keyfile_json: "{{ env_var('GCP_SA_KEY') | fromjson }}"
+      keyfile_json: "{{ fromjson(env_var('GCP_SA_KEY')) }}"
       threads: 8
       location: US
       priority: batch
