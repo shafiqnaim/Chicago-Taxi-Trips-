@@ -16,7 +16,7 @@ recent_trips as (
     from trips t
     cross join ref_date r
     where t.trip_start_timestamp
-        >= timestamp_sub(r.max_ts, interval {{ var('tip_earner_window_months') }} month)
+        >= timestamp(datetime_sub(datetime(r.max_ts), interval {{ var('tip_earner_window_months') }} month))
 ),
 
 tip_summary as (

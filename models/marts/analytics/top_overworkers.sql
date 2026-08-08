@@ -17,7 +17,7 @@ recent_shifts as (
     from shifts s
     cross join ref_date r
     where s.shift_end
-        >= timestamp_sub(r.max_ts, interval {{ var('overwork_window_months') }} month)
+        >= timestamp(datetime_sub(datetime(r.max_ts), interval {{ var('overwork_window_months') }} month))
 ),
 
 taxi_summary as (
