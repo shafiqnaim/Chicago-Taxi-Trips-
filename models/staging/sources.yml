@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: chicago_taxi_trips
+    database: bigquery-public-data
+    schema: chicago_taxi_trips
+    tables:
+      - name: taxi_trips
+        description: >
+          Raw Chicago taxi trip records (2013-present) reported to the City
+          of Chicago. Taxi ID is a consistent pseudonymous identifier per
+          medallion; census tracts are suppressed in some cases; timestamps
+          are rounded to the nearest 15 minutes.
+        loaded_at_field: trip_start_timestamp
+        freshness:
+          warn_after: {count: 90, period: day}
+          error_after: {count: 365, period: day}
+        columns:
+          - name: unique_key
+            description: Unique identifier per trip.
+          - name: taxi_id
+            description: Pseudonymous identifier for the taxi medallion.
+          - name: trip_start_timestamp
+          - name: trip_end_timestamp
+          - name: trip_seconds
+          - name: trip_miles
+          - name: pickup_community_area
+          - name: dropoff_community_area
+          - name: fare
+          - name: tips
+          - name: tolls
+          - name: extras
+          - name: trip_total
+          - name: payment_type
+          - name: company
+          - name: pickup_latitude
+          - name: pickup_longitude
+          - name: dropoff_latitude
+          - name: dropoff_longitude

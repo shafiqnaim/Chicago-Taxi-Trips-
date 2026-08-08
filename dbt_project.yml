@@ -1,0 +1,43 @@
+name: 'chicago_taxi_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'chicago_taxi_analytics'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # Analysis windows are anchored to the max date present in the source data,
+  # not wall-clock "today", since the public dataset is not updated in real time.
+  tip_earner_window_months: 3
+  overwork_window_months: 3
+  overwork_break_hours: 8      # minimum rest to count as a new shift
+  overwork_long_shift_hours: 12 # a single shift longer than this is "long"
+  overwork_min_long_shifts: 3   # occurrences needed to call it "regular"
+
+models:
+  chicago_taxi_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table
+      +schema: analytics
+
+seeds:
+  chicago_taxi_analytics:
+    us_public_holidays:
+      +column_types:
+        holiday_date: date
+        holiday_name: string

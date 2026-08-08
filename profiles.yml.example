@@ -1,0 +1,35 @@
+# Copy this to ~/.dbt/profiles.yml and fill in your own GCP project.
+# Do NOT commit a real profiles.yml or service account key to git.
+
+chicago_taxi_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: your-gcp-project-id
+      dataset: chicago_taxi_dev
+      keyfile: /path/to/service-account.json
+      threads: 4
+      location: US
+      priority: interactive
+
+    ci:
+      type: bigquery
+      method: service-account-json
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: chicago_taxi_ci
+      keyfile_json: "{{ env_var('GCP_SA_KEY') | fromjson }}"
+      threads: 4
+      location: US
+      priority: interactive
+
+    prod:
+      type: bigquery
+      method: service-account-json
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: chicago_taxi_analytics
+      keyfile_json: "{{ env_var('GCP_SA_KEY') | fromjson }}"
+      threads: 8
+      location: US
+      priority: batch

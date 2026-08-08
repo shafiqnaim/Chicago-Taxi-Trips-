@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_taxi_trips
+    description: Cleaned, de-duplicated Chicago taxi trips.
+    columns:
+      - name: unique_key
+        tests:
+          - unique
+          - not_null
+      - name: taxi_id
+        tests:
+          - not_null
+      - name: trip_start_timestamp
+        tests:
+          - not_null
+      - name: trip_seconds
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 43200
+      - name: fare
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0

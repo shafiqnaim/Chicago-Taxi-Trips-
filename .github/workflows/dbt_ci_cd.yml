@@ -1,0 +1,53 @@
+name: dbt CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      DBT_PROFILES_DIR: ${{ github.workspace }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dbt-bigquery
+        run: pip install dbt-bigquery
+
+      - name: Copy profiles.yml
+        run: cp profiles.yml.example ${{ github.workspace }}/profiles.yml
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: dbt debug (validate connection)
+        run: dbt debug --target ${{ github.ref == 'refs/heads/main' && 'prod' || 'ci' }}
+
+      - name: dbt seed
+        run: dbt seed --target ${{ github.ref == 'refs/heads/main' && 'prod' || 'ci' }}
+
+      - name: dbt build (run + test)
+        run: dbt build --target ${{ github.ref == 'refs/heads/main' && 'prod' || 'ci' }}
+
+      - name: dbt docs generate
+        if: github.ref == 'refs/heads/main'
+        run: dbt docs generate --target prod
+
+      - name: Upload dbt docs artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: target/

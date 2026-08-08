@@ -1,0 +1,50 @@
+version: 2
+
+seeds:
+  - name: us_public_holidays
+    description: US federal public holidays 2013-2023, generated with the Python `holidays` library.
+    columns:
+      - name: holiday_date
+        tests: [unique, not_null]
+      - name: holiday_name
+        tests: [not_null]
+
+models:
+  - name: top_tip_earners
+    description: Top 100 taxi IDs by total tips over the last 3 months of available data.
+    columns:
+      - name: taxi_id
+        tests: [unique, not_null]
+      - name: tip_rank
+        tests:
+          - dbt_utils.accepted_range: {min_value: 1, max_value: 100}
+
+  - name: top_overworkers
+    description: >
+      Top 100 taxi IDs that log the most total hours worked while regularly
+      running shifts longer than 12 hours without an 8h+ break, over the
+      last 3 months of available data.
+    columns:
+      - name: taxi_id
+        tests: [unique, not_null]
+      - name: overwork_rank
+        tests:
+          - dbt_utils.accepted_range: {min_value: 1, max_value: 100}
+
+  - name: holiday_impact
+    description: Trip volume/revenue on each US public holiday vs. the average for that day-of-week.
+    columns:
+      - name: trip_date
+        tests: [unique, not_null]
+
+  - name: insight_hourly_demand_supply
+    description: Trips per active taxi by hour of day - a proxy for rider wait-time pressure.
+    columns:
+      - name: pickup_hour
+        tests: [unique, not_null]
+
+  - name: insight_airport_trips
+    description: Fare/tip/duration profile of O'Hare and Midway airport pickups vs. all other trips.
+    columns:
+      - name: pickup_segment
+        tests: [unique, not_null]
