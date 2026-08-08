@@ -5,6 +5,19 @@
 --     negative money fields)
 --   * de-duplicates on unique_key, keeping the first-seen record
 
+{{
+    config(
+        materialized='incremental',
+        unique_key='unique_key',
+        partition_by={
+            "field": "_loaded_at_date",
+            "data_type": "date",
+            "granularity": "day"
+        },
+        on_schema_change='sync_all_columns'
+    )
+}}
+
 with source as (
     select * from {{ source('chicago_taxi_trips', 'taxi_trips') }}
 ),
@@ -35,7 +48,9 @@ cleaned as (
         pickup_latitude,
         pickup_longitude,
         dropoff_latitude,
-        dropoff_longitude
+        dropoff_longitude,
+        current_timestamp() as _loaded_at,
+        current_date()      as _loaded_at_date
     from deduped
     where
         taxi_id is not null
